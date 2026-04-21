@@ -6,14 +6,13 @@ import Parser from "rss-parser";
 
 const router = Router();
 
-const RSS_FEEDS: Record<string, string> = {
-  general: "https://feeds.bbci.co.uk/news/rss.xml",
-  technology: "https://feeds.feedburner.com/TechCrunch",
-  business: "https://feeds.bbci.co.uk/news/business/rss.xml",
-  science: "https://feeds.bbci.co.uk/news/science_and_environment/rss.xml",
-  health: "https://feeds.bbci.co.uk/news/health/rss.xml",
-  world: "https://feeds.bbci.co.uk/news/world/rss.xml",
-};
+const TOPIC_FEEDS = [
+  "https://news.google.com/rss/search?q=economy+US&hl=en-US&gl=US&ceid=US:en",
+  "https://news.google.com/rss/search?q=politics+US&hl=en-US&gl=US&ceid=US:en",
+  "https://news.google.com/rss/search?q=finance+markets+stocks&hl=en-US&gl=US&ceid=US:en",
+  "https://news.google.com/rss/search?q=sports+NFL+NBA+MLB&hl=en-US&gl=US&ceid=US:en",
+  "https://news.google.com/rss/search?q=detroit+lions+pistons+tigers+red+wings&hl=en-US&gl=US&ceid=US:en",
+];
 
 async function fetchWeather(city: string): Promise<string> {
   try {
@@ -43,35 +42,24 @@ async function fetchWeather(city: string): Promise<string> {
   }
 }
 
-async function fetchNewsHeadlines(interests: string[]): Promise<string[]> {
+async function fetchNewsHeadlines(_interests: string[]): Promise<string[]> {
   try {
     const parser = new Parser({
       timeout: 6000,
       headers: { "User-Agent": "MorningBrief/1.0" },
     });
 
-    const feedUrls: string[] = [];
-    if (interests.length > 0) {
-      for (const interest of interests.slice(0, 2)) {
-        const key = Object.keys(RSS_FEEDS).find(k =>
-          interest.toLowerCase().includes(k) || k.includes(interest.toLowerCase())
-        );
-        if (key) feedUrls.push(RSS_FEEDS[key]);
-      }
-    }
-    if (feedUrls.length === 0) feedUrls.push(RSS_FEEDS.general);
-
     const headlines: string[] = [];
     await Promise.allSettled(
-      feedUrls.map(async (feedUrl) => {
+      TOPIC_FEEDS.map(async (feedUrl) => {
         const feed = await parser.parseURL(feedUrl);
-        for (const item of (feed.items ?? []).slice(0, 4)) {
-          if (item.title) headlines.push(item.title);
+        for (const item of (feed.items ?? []).slice(0, 2)) {
+          if (item.title) headlines.push(item.title.replace(/\s*-\s*[^-]+$/, ""));
         }
       })
     );
 
-    return [...new Set(headlines)].slice(0, 8);
+    return [...new Set(headlines)].slice(0, 10);
   } catch {
     return [];
   }
@@ -147,13 +135,13 @@ ${interestNote}
 
 Write a personalized morning briefing in markdown format. It should:
 - Start with a warm, personal greeting that acknowledges the day and date
-- Briefly summarize the weather and what to expect for the day
 - Weave in 2-3 of the most interesting news stories with brief commentary that reflects the user's interests
 - Mention the day's tasks and perhaps offer a gentle perspective or encouragement
 - End with a brief, thoughtful closing thought or intention for the day
 - Be conversational, warm, and personal — like a note from a knowledgeable friend
-- Be approximately 300-400 words
+- Be approximately 250-350 words
 - Use markdown headings and formatting tastefully
+- Do not mention weather — it is shown separately in the app header
 - Do not use bullet point lists excessively — prefer flowing prose`;
 
   const completion = await openai.chat.completions.create({
