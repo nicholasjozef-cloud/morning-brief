@@ -5,12 +5,18 @@ import { Trophy } from "lucide-react";
 interface GameResult {
   sport: string;
   teamName: string;
-  teamScore: number;
-  opponentName: string;
-  opponentScore: number;
-  isHome: boolean;
+  teamScore: number | null;
+  opponentName: string | null;
+  opponentScore: number | null;
+  isHome: boolean | null;
   won: boolean | null;
   status: string;
+  nextGame: {
+    opponentName: string;
+    isHome: boolean;
+    date: string;
+    status: string;
+  } | null;
 }
 
 const TEAM_SHORT: Record<string, string> = {
@@ -31,6 +37,19 @@ async function fetchScores(): Promise<GameResult[]> {
   const res = await fetch("/api/sports-scores", { signal: AbortSignal.timeout(10000) });
   if (!res.ok) throw new Error("Failed");
   return res.json();
+}
+
+function formatNextGame(date: string): string {
+  const gameDate = new Date(date);
+  if (Number.isNaN(gameDate.getTime())) return "Scheduled";
+
+  return new Intl.DateTimeFormat("en-US", {
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  }).format(gameDate);
 }
 
 export function ScoresCard() {
@@ -58,9 +77,11 @@ export function ScoresCard() {
       <div className="space-y-3">
         {games.map((game, i) => {
           const shortName = TEAM_SHORT[game.teamName] ?? game.teamName;
-          const opponentShort = game.opponentName.split(" ").slice(-1)[0];
+          const opponentShort = game.opponentName?.split(" ").slice(-1)[0] ?? null;
+          const nextOpponentShort = game.nextGame?.opponentName.split(" ").slice(-1)[0] ?? null;
           const won = game.won;
           const sportColor = SPORT_COLOR[game.sport] ?? "text-white/40";
+          const hasScore = game.teamScore !== null && game.opponentScore !== null && opponentShort;
 
           return (
             <motion.div
@@ -76,25 +97,46 @@ export function ScoresCard() {
               </span>
 
               {/* Score block */}
-              <div className="flex-1 bg-white/3 rounded-xl sm:rounded-lg px-3 py-3 sm:py-2 flex flex-col min-[390px]:flex-row min-[390px]:items-center justify-between gap-2">
-                <div className="flex flex-wrap items-center gap-x-2 gap-y-1 min-w-0">
-                  <span className={`text-base sm:text-sm font-semibold ${won === true ? "text-white" : won === false ? "text-white/50" : "text-white/75"}`}>
-                    {shortName}
-                  </span>
-                  <span className="text-sm sm:text-[10px] text-white/40">
-                    {game.isHome ? "vs" : "@"} {opponentShort}
-                  </span>
-                </div>
-                <div className="flex items-center gap-1.5 text-left min-[390px]:text-right">
-                  <span className={`text-base sm:text-sm font-bold tabular-nums ${won === true ? "text-emerald-400" : won === false ? "text-red-400/80" : "text-white/60"}`}>
-                    {game.teamScore}–{game.opponentScore}
-                  </span>
-                  {won !== null && (
-                    <span className={`text-[10px] sm:text-[9px] font-bold px-1.5 sm:px-1 py-0.5 rounded ${won ? "bg-emerald-500/15 text-emerald-400" : "bg-red-500/10 text-red-400/80"}`}>
-                      {won ? "W" : "L"}
+              <div className="flex-1 bg-white/3 rounded-xl sm:rounded-lg px-3 py-3 sm:py-2 space-y-2 min-w-0">
+                <div className="flex flex-col min-[390px]:flex-row min-[390px]:items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1 min-w-0">
+                    <span className={`text-base sm:text-sm font-semibold ${won === true ? "text-white" : won === false ? "text-white/50" : "text-white/75"}`}>
+                      {shortName}
                     </span>
+                    {hasScore ? (
+                      <span className="text-sm sm:text-[10px] text-white/40">
+                        {game.isHome ? "vs" : "@"} {opponentShort}
+                      </span>
+                    ) : (
+                      <span className="text-sm sm:text-[10px] text-white/40">No recent score</span>
+                    )}
+                  </div>
+                  {hasScore && (
+                    <div className="flex items-center gap-1.5 text-left min-[390px]:text-right">
+                      <span className={`text-base sm:text-sm font-bold tabular-nums ${won === true ? "text-emerald-400" : won === false ? "text-red-400/80" : "text-white/60"}`}>
+                        {game.teamScore}–{game.opponentScore}
+                      </span>
+                      {won !== null && (
+                        <span className={`text-[10px] sm:text-[9px] font-bold px-1.5 sm:px-1 py-0.5 rounded ${won ? "bg-emerald-500/15 text-emerald-400" : "bg-red-500/10 text-red-400/80"}`}>
+                          {won ? "W" : "L"}
+                        </span>
+                      )}
+                    </div>
                   )}
                 </div>
+                {game.nextGame && nextOpponentShort && (
+                  <div className="border-t border-white/5 pt-2 flex flex-wrap items-center gap-x-2 gap-y-1">
+                    <span className="text-[10px] sm:text-[9px] font-bold uppercase tracking-wider text-white/30">
+                      Next up
+                    </span>
+                    <span className="text-sm sm:text-[10px] text-white/55">
+                      {formatNextGame(game.nextGame.date)}
+                    </span>
+                    <span className="text-sm sm:text-[10px] text-white/40">
+                      {game.nextGame.isHome ? "vs" : "@"} {nextOpponentShort}
+                    </span>
+                  </div>
+                )}
               </div>
             </motion.div>
           );
