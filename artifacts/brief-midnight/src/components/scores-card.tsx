@@ -48,11 +48,11 @@ export function ScoresCard() {
     <motion.div
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
-      className="bg-card rounded-2xl border border-white/5 p-5"
+      className="bg-card rounded-2xl border border-white/5 p-4 sm:p-5"
     >
       <div className="flex items-center gap-2 mb-4">
         <Trophy className="w-3.5 h-3.5 text-emerald-400" />
-        <p className="text-xs font-semibold text-white/40 uppercase tracking-wider">Detroit Sports Scores</p>
+        <p className="text-sm sm:text-xs font-semibold text-white/55 uppercase tracking-wide">Detroit Sports Scores</p>
       </div>
 
       <div className="space-y-3">
@@ -68,29 +68,29 @@ export function ScoresCard() {
               initial={{ opacity: 0, x: -4 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ delay: i * 0.05 }}
-              className="flex items-center gap-3"
+              className="flex items-start sm:items-center gap-3"
             >
               {/* Sport badge */}
-              <span className={`text-[9px] font-bold uppercase tracking-wider w-7 shrink-0 ${sportColor}`}>
+              <span className={`text-[10px] sm:text-[9px] font-bold uppercase tracking-wider w-8 sm:w-7 shrink-0 pt-3 sm:pt-0 ${sportColor}`}>
                 {game.sport}
               </span>
 
               {/* Score block */}
-              <div className="flex-1 bg-white/3 rounded-lg px-3 py-2 flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <span className={`text-sm font-semibold ${won === true ? "text-white" : won === false ? "text-white/40" : "text-white/70"}`}>
+              <div className="flex-1 bg-white/3 rounded-xl sm:rounded-lg px-3 py-3 sm:py-2 flex flex-col min-[390px]:flex-row min-[390px]:items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1 min-w-0">
+                  <span className={`text-base sm:text-sm font-semibold ${won === true ? "text-white" : won === false ? "text-white/50" : "text-white/75"}`}>
                     {shortName}
                   </span>
-                  <span className="text-[10px] text-white/25">
+                  <span className="text-sm sm:text-[10px] text-white/40">
                     {game.isHome ? "vs" : "@"} {opponentShort}
                   </span>
                 </div>
-                <div className="flex items-center gap-1.5 text-right">
-                  <span className={`text-sm font-bold tabular-nums ${won === true ? "text-emerald-400" : won === false ? "text-red-400/70" : "text-white/50"}`}>
+                <div className="flex items-center gap-1.5 text-left min-[390px]:text-right">
+                  <span className={`text-base sm:text-sm font-bold tabular-nums ${won === true ? "text-emerald-400" : won === false ? "text-red-400/80" : "text-white/60"}`}>
                     {game.teamScore}–{game.opponentScore}
                   </span>
                   {won !== null && (
-                    <span className={`text-[9px] font-bold px-1 py-0.5 rounded ${won ? "bg-emerald-500/15 text-emerald-400" : "bg-red-500/10 text-red-400/70"}`}>
+                    <span className={`text-[10px] sm:text-[9px] font-bold px-1.5 sm:px-1 py-0.5 rounded ${won ? "bg-emerald-500/15 text-emerald-400" : "bg-red-500/10 text-red-400/80"}`}>
                       {won ? "W" : "L"}
                     </span>
                   )}

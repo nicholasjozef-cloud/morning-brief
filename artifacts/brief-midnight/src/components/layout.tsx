@@ -17,12 +17,12 @@ export function Layout({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-[100dvh] bg-background text-foreground flex flex-col font-sans">
       <header className="sticky top-0 z-50 bg-[#0f160f] border-b border-white/5">
-        <div className="container mx-auto max-w-6xl px-6 h-12 flex items-center justify-between">
+        <div className="container mx-auto max-w-6xl px-4 sm:px-6 h-14 md:h-12 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <div className="w-5 h-5 rounded-full bg-emerald-500 flex items-center justify-center">
               <Leaf className="w-3 h-3 text-[#0a0f0a]" />
             </div>
-            <span className="text-sm font-semibold text-white">Morning Brief</span>
+            <span className="text-base md:text-sm font-semibold text-white">Morning Brief</span>
           </div>
 
           <span className="hidden md:block text-xs text-white/30">{format(new Date(), "EEEE, MMMM do")}</span>
@@ -76,12 +76,12 @@ export function Layout({ children }: { children: ReactNode }) {
         </div>
       </header>
 
-      <main className="flex-1 container mx-auto max-w-6xl px-6 py-6 md:py-8">
+      <main className="flex-1 container mx-auto max-w-6xl px-4 sm:px-6 py-4 sm:py-6 md:py-8">
         {children}
       </main>
 
       <footer className="border-t border-white/5 py-4 mt-8">
-        <div className="container mx-auto max-w-6xl px-6 text-center text-xs text-white/20">
+        <div className="container mx-auto max-w-6xl px-4 sm:px-6 text-center text-xs text-white/20">
           {format(new Date(), "MMMM d, yyyy")}
         </div>
       </footer>

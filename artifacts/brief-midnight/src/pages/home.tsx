@@ -62,24 +62,24 @@ export function Home() {
   const btcUp = btcChange !== null && btcChange >= 0;
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4 sm:space-y-5">
       {/* Weather Banner */}
       <motion.div
         initial={{ opacity: 0, y: -8 }}
         animate={{ opacity: 1, y: 0 }}
-        className="bg-gradient-to-r from-emerald-950/70 to-teal-950/50 border-b border-emerald-900/40 -mx-6 -mt-6 md:-mt-8 px-6 py-4 mb-0"
+        className="bg-gradient-to-r from-emerald-950/70 to-teal-950/50 border-b border-emerald-900/40 -mx-4 sm:-mx-6 -mt-4 sm:-mt-6 md:-mt-8 px-4 sm:px-6 py-5 sm:py-4 mb-0"
         style={{ marginBottom: "1.25rem" }}
       >
-        <div className="max-w-6xl mx-auto flex items-center gap-6 flex-wrap">
-          <div>
-            <p className="text-xs font-semibold text-emerald-400 uppercase tracking-wider mb-0.5">
+        <div className="max-w-6xl mx-auto flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6">
+          <div className="w-full sm:w-auto">
+            <p className="text-xs sm:text-xs font-semibold text-emerald-400 uppercase tracking-wider mb-1">
               {weather?.city ?? "Loading..."}
             </p>
             <div className="flex items-end gap-2">
               {weather ? (
                 <>
-                  <span className="text-4xl font-light text-white">{Math.round(weather.temperature)}°F</span>
-                  <span className="text-white/40 text-sm pb-1">{weather.condition}</span>
+              <span className="text-5xl sm:text-4xl font-light text-white">{Math.round(weather.temperature)}°F</span>
+                  <span className="text-white/60 text-base sm:text-sm pb-1">{weather.condition}</span>
                 </>
               ) : (
                 <Skeleton className="h-10 w-24 bg-white/10" />
@@ -90,32 +90,32 @@ export function Home() {
           <div className="h-10 w-px bg-emerald-900/60 hidden sm:block" />
 
           {weather && (
-            <div className="flex gap-5 text-sm text-white/50 flex-wrap">
-              <div className="flex items-center gap-1.5">
+            <div className="grid grid-cols-1 min-[390px]:grid-cols-3 sm:flex gap-2 sm:gap-5 text-sm sm:text-sm text-white/60 w-full">
+              <div className="flex items-center gap-1.5 bg-white/5 sm:bg-transparent rounded-lg sm:rounded-none px-3 sm:px-0 py-2 sm:py-0">
                 <Thermometer className="w-4 h-4 text-emerald-400" />
                 <span className="text-white/70 font-medium">H: {Math.round(weather.high ?? weather.temperature)}°F</span>
                 <span>L: {Math.round(weather.low ?? weather.temperature)}°F</span>
               </div>
-              <div className="flex items-center gap-1.5">
+              <div className="flex items-center gap-1.5 bg-white/5 sm:bg-transparent rounded-lg sm:rounded-none px-3 sm:px-0 py-2 sm:py-0">
                 <Droplets className="w-4 h-4 text-teal-400" />
                 <span>{weather.humidity}% humidity</span>
               </div>
-              <div className="flex items-center gap-1.5">
+              <div className="flex items-center gap-1.5 bg-white/5 sm:bg-transparent rounded-lg sm:rounded-none px-3 sm:px-0 py-2 sm:py-0">
                 <Wind className="w-4 h-4 text-white/20" />
                 <span>{weather.windSpeed} mph</span>
               </div>
             </div>
           )}
 
-          <div className="ml-auto flex gap-3 flex-wrap">
-            <div className="bg-white/5 rounded-lg border border-emerald-900/50 px-4 py-2 text-center min-w-[72px]">
+          <div className="sm:ml-auto flex gap-3 flex-wrap w-full sm:w-auto">
+            <div className="bg-white/5 rounded-xl sm:rounded-lg border border-emerald-900/50 px-4 py-3 sm:py-2 text-center min-w-[72px] w-full sm:w-auto">
               {btcPrice ? (
                 <>
                   <div className={`flex items-center justify-center gap-0.5 ${btcUp ? "text-emerald-400" : "text-red-400"}`}>
                     {btcUp
                       ? <ArrowUp className="w-3.5 h-3.5" />
                       : <ArrowDown className="w-3.5 h-3.5" />}
-                    <p className="text-xl font-semibold">{btcPrice}</p>
+                    <p className="text-2xl sm:text-xl font-semibold">{btcPrice}</p>
                   </div>
                   <p className="text-[10px] text-white/30 uppercase tracking-wide">
                     BTC {btcChange !== null ? `${btcChange >= 0 ? "+" : ""}${btcChange.toFixed(1)}%` : ""}
@@ -133,7 +133,7 @@ export function Home() {
       </motion.div>
 
       {/* Main Stack */}
-      <div className="space-y-5">
+      <div className="space-y-4 sm:space-y-5">
         {/* Daily Run */}
         <RunCard />
 
@@ -141,7 +141,7 @@ export function Home() {
         <ScoresCard />
 
         {/* Briefing Card */}
-        <section className="bg-card rounded-2xl border border-white/5 p-6">
+        <section className="bg-card rounded-2xl border border-white/5 p-4 sm:p-6">
           {isBriefingLoading ? (
             <div className="space-y-3">
               <Skeleton className="h-5 w-1/2 bg-white/10" />
@@ -152,15 +152,15 @@ export function Home() {
             </div>
           ) : briefing ? (
             <div className="space-y-5">
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2 text-emerald-400">
                   <Sparkles className="w-4 h-4" />
-                  <span className="text-sm font-semibold">Today's Overview</span>
+                  <span className="text-base sm:text-sm font-semibold">Today's Overview</span>
                 </div>
                 <button
                   onClick={handleGenerate}
                   disabled={isGenerating}
-                  className="text-xs text-white/25 hover:text-emerald-400 transition-colors disabled:opacity-50 flex items-center gap-1.5"
+                  className="text-sm sm:text-xs text-white/35 hover:text-emerald-400 transition-colors disabled:opacity-50 flex items-center gap-1.5 shrink-0"
                 >
                   {isGenerating
                     ? <Loader2 className="w-3 h-3 animate-spin" />
@@ -175,14 +175,14 @@ export function Home() {
               <div className="w-14 h-14 bg-emerald-500/10 rounded-full flex items-center justify-center">
                 <Leaf className="w-7 h-7 text-emerald-400" />
               </div>
-              <h3 className="text-base font-medium text-white/70">No briefing for today yet</h3>
-              <p className="text-sm text-white/30 max-w-sm">
+              <h3 className="text-lg sm:text-base font-medium text-white/80">No briefing for today yet</h3>
+              <p className="text-base sm:text-sm text-white/45 max-w-sm leading-relaxed">
                 Generate a personalized summary of your weather, news, and tasks for the day.
               </p>
               <button
                 onClick={handleGenerate}
                 disabled={isGenerating}
-                className="flex items-center gap-2 px-7 py-2.5 bg-emerald-500 text-[#0a0f0a] rounded-full text-sm font-semibold hover:bg-emerald-400 transition-colors disabled:opacity-50"
+                className="flex items-center gap-2 px-7 py-3 sm:py-2.5 bg-emerald-500 text-[#0a0f0a] rounded-full text-base sm:text-sm font-semibold hover:bg-emerald-400 transition-colors disabled:opacity-50"
               >
                 {isGenerating ? (
                   <><Loader2 className="w-4 h-4 animate-spin" />Preparing your morning...</>
@@ -198,7 +198,7 @@ export function Home() {
         <section className="space-y-3">
           <div className="flex items-center gap-2 px-1">
             <Newspaper className="w-4 h-4 text-white/20" />
-            <span className="text-sm font-semibold text-white/40">Top Stories</span>
+            <span className="text-base sm:text-sm font-semibold text-white/50">Top Stories</span>
           </div>
           <NewsCard />
         </section>

@@ -28,18 +28,18 @@ export function RunCard() {
     <motion.div
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
-      className="bg-card rounded-2xl border border-white/5 p-5"
+      className="bg-card rounded-2xl border border-white/5 p-4 sm:p-5"
     >
       <div className="flex items-center gap-2 mb-3">
         <Footprints className="w-3.5 h-3.5 text-emerald-400" />
-        <p className="text-xs font-semibold text-white/40 uppercase tracking-wider">
+        <p className="text-sm sm:text-xs font-semibold text-white/55 uppercase tracking-wide">
           Today's Run — {DAYS[new Date().getDay()]}
         </p>
       </div>
 
-      <div className={`flex items-center gap-3 bg-white/3 rounded-xl px-4 py-3 ${isRest ? "opacity-50" : ""}`}>
+      <div className={`flex items-center gap-3 bg-white/3 rounded-xl px-4 py-4 sm:py-3 ${isRest ? "opacity-50" : ""}`}>
         <div className={`w-2 h-2 rounded-full shrink-0 ${isRest ? "bg-white/20" : "bg-emerald-400"}`} />
-        <p className={`text-sm font-medium ${isRest ? "text-white/40" : "text-white/80"}`}>
+        <p className={`text-base sm:text-sm font-medium leading-relaxed ${isRest ? "text-white/45" : "text-white/85"}`}>
           {todayRun}
         </p>
       </div>
