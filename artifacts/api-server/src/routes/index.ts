@@ -6,6 +6,7 @@ import settingsRouter from "./settings";
 import weatherRouter from "./weather";
 import newsRouter from "./news";
 import sportsRouter from "./sports";
+import runScheduleRouter from "./run-schedule";
 
 const router: IRouter = Router();
 
@@ -16,5 +17,6 @@ router.use(settingsRouter);
 router.use(weatherRouter);
 router.use(newsRouter);
 router.use(sportsRouter);
+router.use(runScheduleRouter);
 
 export default router;

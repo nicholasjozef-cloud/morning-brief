@@ -8,6 +8,7 @@ export const settings = pgTable("settings", {
   city: text("city").default("New York").notNull(),
   interests: jsonb("interests").$type<string[]>().default([]).notNull(),
   timezone: text("timezone").default("America/New_York").notNull(),
+  run_schedule: jsonb("run_schedule").$type<Record<string, string>>().default({}).notNull(),
 });
 
 export const insertSettingsSchema = createInsertSchema(settings).omit({ id: true });

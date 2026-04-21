@@ -92,6 +92,9 @@ router.post("/briefing/generate", async (req, res) => {
   const userName = userSettings?.name || "there";
   const city = userSettings?.city || "New York";
   const interests = userSettings?.interests ?? [];
+  const runSchedule = (userSettings as unknown as { run_schedule?: Record<string, string> })?.run_schedule ?? {};
+  const dayOfWeek = new Date().getDay().toString();
+  const todayRun = runSchedule[dayOfWeek] ?? null;
 
   const todayTasks = await db
     .select()
@@ -119,6 +122,10 @@ router.post("/briefing/generate", async (req, res) => {
     ? `The user's interests include: ${interests.join(", ")}.`
     : "";
 
+  const runNote = todayRun
+    ? `Today's planned run: ${todayRun}`
+    : "";
+
   const prompt = `You are a warm, thoughtful morning briefing writer. Write today's morning briefing for ${userName}.
 
 Today is ${dayName}, ${dateFormatted}.
@@ -131,13 +138,13 @@ ${newsSection}
 Today's tasks:
 ${taskList}
 
-${interestNote}
+${runNote ? runNote + "\n\n" : ""}${interestNote}
 
 Write a personalized morning briefing in markdown format. It should:
 - Start with a warm, personal greeting that acknowledges the day and date
 - Weave in 2-3 of the most interesting news stories with brief commentary that reflects the user's interests
 - Mention the day's tasks and perhaps offer a gentle perspective or encouragement
-- End with a brief, thoughtful closing thought or intention for the day
+${runNote ? "- Briefly acknowledge today's run plan with an encouraging word\n" : ""}- End with a brief, thoughtful closing thought or intention for the day
 - Be conversational, warm, and personal — like a note from a knowledgeable friend
 - Be approximately 250-350 words
 - Use markdown headings and formatting tastefully
