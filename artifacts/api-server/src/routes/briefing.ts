@@ -10,9 +10,35 @@ const TOPIC_FEEDS = [
   "https://news.google.com/rss/search?q=economy+US&hl=en-US&gl=US&ceid=US:en",
   "https://news.google.com/rss/search?q=politics+US&hl=en-US&gl=US&ceid=US:en",
   "https://news.google.com/rss/search?q=finance+markets+stocks&hl=en-US&gl=US&ceid=US:en",
-  "https://news.google.com/rss/search?q=sports+NFL+NBA+MLB&hl=en-US&gl=US&ceid=US:en",
-  "https://news.google.com/rss/search?q=detroit+lions+pistons+tigers+red+wings&hl=en-US&gl=US&ceid=US:en",
+  "https://news.google.com/rss/search?q=sports+NFL+NBA+MLB+-bonus+-promo+-odds+-betting+-polymarket&hl=en-US&gl=US&ceid=US:en",
+  "https://news.google.com/rss/search?q=detroit+lions+pistons+tigers+red+wings+-bonus+-promo+-odds+-betting+-polymarket&hl=en-US&gl=US&ceid=US:en",
 ];
+
+const BLOCKED_NEWS_TERMS = [
+  "ad",
+  "advertisement",
+  "bonus",
+  "claim",
+  "code",
+  "coupon",
+  "discount",
+  "free bet",
+  "invite code",
+  "odds",
+  "parlay",
+  "pick'em",
+  "polymarket",
+  "promo",
+  "promotion",
+  "sportsbook",
+  "sweepstakes",
+  "wager",
+];
+
+function isRealHeadline(title: string): boolean {
+  const normalized = title.toLowerCase();
+  return !BLOCKED_NEWS_TERMS.some((term) => normalized.includes(term));
+}
 
 async function fetchWeather(city: string): Promise<string> {
   try {
@@ -53,8 +79,11 @@ async function fetchNewsHeadlines(_interests: string[]): Promise<string[]> {
     await Promise.allSettled(
       TOPIC_FEEDS.map(async (feedUrl) => {
         const feed = await parser.parseURL(feedUrl);
-        for (const item of (feed.items ?? []).slice(0, 2)) {
-          if (item.title) headlines.push(item.title.replace(/\s*-\s*[^-]+$/, ""));
+        for (const item of (feed.items ?? []).slice(0, 6)) {
+          if (item.title) {
+            const title = item.title.replace(/\s*-\s*[^-]+$/, "");
+            if (isRealHeadline(title)) headlines.push(title);
+          }
         }
       })
     );
@@ -164,6 +193,7 @@ ${runNote ? "- Briefly acknowledge today's run plan with an encouraging word\n" 
     content,
     weatherSummary: weatherText,
     taskCount: todayTasks.length,
+    newsCount: newsHeadlines.length,
   }).returning();
 
   res.status(201).json({
@@ -173,13 +203,13 @@ ${runNote ? "- Briefly acknowledge today's run plan with an encouraging word\n" 
 });
 
 router.get("/briefing/history", async (req, res) => {
-  const rows = await db
+  const history = await db
     .select()
     .from(briefings)
-    .orderBy(desc(briefings.date))
+    .orderBy(desc(briefings.generatedAt))
     .limit(30);
 
-  res.json(rows.map(b => ({
+  res.json(history.map(b => ({
     ...b,
     generatedAt: b.generatedAt.toISOString(),
   })));

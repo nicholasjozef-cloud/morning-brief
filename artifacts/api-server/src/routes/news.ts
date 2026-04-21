@@ -18,13 +18,57 @@ const TOPIC_FEEDS: Array<{ category: string; url: string }> = [
   },
   {
     category: "sports",
-    url: "https://news.google.com/rss/search?q=sports+NFL+NBA+MLB&hl=en-US&gl=US&ceid=US:en",
+    url: "https://news.google.com/rss/search?q=sports+NFL+NBA+MLB+-bonus+-promo+-odds+-betting+-polymarket&hl=en-US&gl=US&ceid=US:en",
   },
   {
     category: "detroit sports",
-    url: "https://news.google.com/rss/search?q=detroit+lions+pistons+tigers+red+wings&hl=en-US&gl=US&ceid=US:en",
+    url: "https://news.google.com/rss/search?q=detroit+lions+pistons+tigers+red+wings+-bonus+-promo+-odds+-betting+-polymarket&hl=en-US&gl=US&ceid=US:en",
   },
 ];
+
+const BLOCKED_NEWS_TERMS = [
+  "ad",
+  "advertisement",
+  "bonus",
+  "claim",
+  "code",
+  "coupon",
+  "discount",
+  "free bet",
+  "invite code",
+  "odds",
+  "parlay",
+  "pick'em",
+  "polymarket",
+  "promo",
+  "promotion",
+  "sportsbook",
+  "sweepstakes",
+  "wager",
+];
+
+const BLOCKED_SOURCE_TERMS = [
+  "bet",
+  "casino",
+  "coupon",
+  "gambling",
+  "odds",
+  "polymarket",
+  "promo",
+  "sportsbook",
+];
+
+function isRealNewsItem(title: string, source: string, url: string): boolean {
+  const normalizedTitle = title.toLowerCase();
+  const normalizedSource = source.toLowerCase();
+  const normalizedUrl = url.toLowerCase();
+
+  if (BLOCKED_NEWS_TERMS.some((term) => normalizedTitle.includes(term))) return false;
+  if (BLOCKED_SOURCE_TERMS.some((term) => normalizedSource.includes(term))) return false;
+  if (BLOCKED_SOURCE_TERMS.some((term) => normalizedUrl.includes(term))) return false;
+
+  return true;
+}
 
 router.get("/news", async (req, res) => {
   try {
@@ -45,15 +89,17 @@ router.get("/news", async (req, res) => {
       TOPIC_FEEDS.map(async ({ category, url }) => {
         try {
           const feed = await parser.parseURL(url);
-          for (const item of (feed.items ?? []).slice(0, 3)) {
+          for (const item of (feed.items ?? []).slice(0, 8)) {
             if (item.title && item.link) {
-              // Strip Google News redirect to get a clean source name
               const sourceName = item.source?.["$"]?.url
                 ? new URL(item.source["$"].url).hostname.replace(/^www\./, "")
                 : item.creator ?? category.toUpperCase();
+              const title = item.title.replace(/\s*-\s*[^-]+$/, "");
+
+              if (!isRealNewsItem(title, sourceName, item.link)) continue;
 
               allItems.push({
-                title: item.title.replace(/\s*-\s*[^-]+$/, ""), // strip "- Source Name" suffix Google appends
+                title,
                 source: sourceName,
                 url: item.link,
                 publishedAt: item.pubDate ?? null,
@@ -62,12 +108,10 @@ router.get("/news", async (req, res) => {
             }
           }
         } catch {
-          // skip failed feeds silently
         }
       })
     );
 
-    // Sort by publish date (newest first), deduplicate by title
     const seen = new Set<string>();
     const sorted = allItems
       .sort((a, b) => {
