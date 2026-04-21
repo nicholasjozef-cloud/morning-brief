@@ -61,9 +61,7 @@ export function Home() {
   const headlineCount = headlines?.length ?? 0;
 
   const btcPrice = btc?.usd
-    ? btc.usd >= 1000
-      ? `$${(btc.usd / 1000).toFixed(1)}k`
-      : `$${btc.usd.toLocaleString()}`
+    ? btc.usd.toLocaleString("en-US", { maximumFractionDigits: 0 })
     : null;
   const btcChange = btc?.usd_24h_change ?? null;
   const btcUp = btcChange !== null && btcChange >= 0;
@@ -118,10 +116,6 @@ export function Home() {
             <div className="bg-white/5 rounded-lg border border-emerald-900/50 px-4 py-2 text-center">
               <p className="text-xl font-semibold text-white">{remainingCount}</p>
               <p className="text-[10px] text-white/30 uppercase tracking-wide">Tasks left</p>
-            </div>
-            <div className="bg-white/5 rounded-lg border border-emerald-900/50 px-4 py-2 text-center">
-              <p className="text-xl font-semibold text-white">{headlineCount}</p>
-              <p className="text-[10px] text-white/30 uppercase tracking-wide">Headlines</p>
             </div>
             <div className="bg-white/5 rounded-lg border border-emerald-900/50 px-4 py-2 text-center min-w-[72px]">
               {btcPrice ? (
