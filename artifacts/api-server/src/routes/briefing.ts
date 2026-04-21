@@ -1,0 +1,193 @@
+import { Router } from "express";
+import { db, briefings, tasks, settings } from "@workspace/db";
+import { eq, desc } from "drizzle-orm";
+import { openai } from "@workspace/integrations-openai-ai-server";
+import Parser from "rss-parser";
+
+const router = Router();
+
+const RSS_FEEDS: Record<string, string> = {
+  general: "https://feeds.bbci.co.uk/news/rss.xml",
+  technology: "https://feeds.feedburner.com/TechCrunch",
+  business: "https://feeds.bbci.co.uk/news/business/rss.xml",
+  science: "https://feeds.bbci.co.uk/news/science_and_environment/rss.xml",
+  health: "https://feeds.bbci.co.uk/news/health/rss.xml",
+  world: "https://feeds.bbci.co.uk/news/world/rss.xml",
+};
+
+async function fetchWeather(city: string): Promise<string> {
+  try {
+    const url = `https://wttr.in/${encodeURIComponent(city)}?format=j1`;
+    const response = await fetch(url, {
+      headers: { "Accept": "application/json" },
+      signal: AbortSignal.timeout(6000),
+    });
+    if (!response.ok) return `Weather unavailable for ${city}`;
+
+    const data = await response.json() as {
+      current_condition?: Array<{
+        temp_C?: string;
+        FeelsLikeC?: string;
+        weatherDesc?: Array<{ value?: string }>;
+        humidity?: string;
+        windspeedKmph?: string;
+      }>;
+    };
+
+    const current = data.current_condition?.[0];
+    if (!current) return `Weather unavailable for ${city}`;
+
+    return `${city}: ${current.weatherDesc?.[0]?.value ?? "Unknown"}, ${current.temp_C}°C (feels like ${current.FeelsLikeC}°C), humidity ${current.humidity}%, wind ${current.windspeedKmph} km/h`;
+  } catch {
+    return `Weather unavailable for ${city}`;
+  }
+}
+
+async function fetchNewsHeadlines(interests: string[]): Promise<string[]> {
+  try {
+    const parser = new Parser({
+      timeout: 6000,
+      headers: { "User-Agent": "MorningBrief/1.0" },
+    });
+
+    const feedUrls: string[] = [];
+    if (interests.length > 0) {
+      for (const interest of interests.slice(0, 2)) {
+        const key = Object.keys(RSS_FEEDS).find(k =>
+          interest.toLowerCase().includes(k) || k.includes(interest.toLowerCase())
+        );
+        if (key) feedUrls.push(RSS_FEEDS[key]);
+      }
+    }
+    if (feedUrls.length === 0) feedUrls.push(RSS_FEEDS.general);
+
+    const headlines: string[] = [];
+    await Promise.allSettled(
+      feedUrls.map(async (feedUrl) => {
+        const feed = await parser.parseURL(feedUrl);
+        for (const item of (feed.items ?? []).slice(0, 4)) {
+          if (item.title) headlines.push(item.title);
+        }
+      })
+    );
+
+    return [...new Set(headlines)].slice(0, 8);
+  } catch {
+    return [];
+  }
+}
+
+router.get("/briefing/today", async (req, res) => {
+  const today = new Date().toISOString().split("T")[0];
+  const [briefing] = await db
+    .select()
+    .from(briefings)
+    .where(eq(briefings.date, today))
+    .orderBy(desc(briefings.generatedAt))
+    .limit(1);
+
+  if (!briefing) {
+    res.status(404).json({ error: "No briefing for today" });
+    return;
+  }
+
+  res.json({
+    ...briefing,
+    generatedAt: briefing.generatedAt.toISOString(),
+  });
+});
+
+router.post("/briefing/generate", async (req, res) => {
+  const today = new Date().toISOString().split("T")[0];
+
+  const [userSettings] = await db.select().from(settings).limit(1);
+  const userName = userSettings?.name || "there";
+  const city = userSettings?.city || "New York";
+  const interests = userSettings?.interests ?? [];
+
+  const todayTasks = await db
+    .select()
+    .from(tasks)
+    .where(eq(tasks.date, today));
+
+  const [weatherText, newsHeadlines] = await Promise.all([
+    fetchWeather(city),
+    fetchNewsHeadlines(interests),
+  ]);
+
+  const date = new Date();
+  const dayName = date.toLocaleDateString("en-US", { weekday: "long" });
+  const dateFormatted = date.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
+
+  const taskList = todayTasks.length > 0
+    ? todayTasks.map((t, i) => `${i + 1}. ${t.content}${t.completed ? " (done)" : ""}`).join("\n")
+    : "No tasks added yet.";
+
+  const newsSection = newsHeadlines.length > 0
+    ? newsHeadlines.map((h, i) => `${i + 1}. ${h}`).join("\n")
+    : "No news available.";
+
+  const interestNote = interests.length > 0
+    ? `The user's interests include: ${interests.join(", ")}.`
+    : "";
+
+  const prompt = `You are a warm, thoughtful morning briefing writer. Write today's morning briefing for ${userName}.
+
+Today is ${dayName}, ${dateFormatted}.
+
+Weather: ${weatherText}
+
+Top news headlines:
+${newsSection}
+
+Today's tasks:
+${taskList}
+
+${interestNote}
+
+Write a personalized morning briefing in markdown format. It should:
+- Start with a warm, personal greeting that acknowledges the day and date
+- Briefly summarize the weather and what to expect for the day
+- Weave in 2-3 of the most interesting news stories with brief commentary that reflects the user's interests
+- Mention the day's tasks and perhaps offer a gentle perspective or encouragement
+- End with a brief, thoughtful closing thought or intention for the day
+- Be conversational, warm, and personal — like a note from a knowledgeable friend
+- Be approximately 300-400 words
+- Use markdown headings and formatting tastefully
+- Do not use bullet point lists excessively — prefer flowing prose`;
+
+  const completion = await openai.chat.completions.create({
+    model: "gpt-5.2",
+    max_completion_tokens: 1024,
+    messages: [{ role: "user", content: prompt }],
+  });
+
+  const content = completion.choices[0]?.message?.content ?? "Good morning! Have a wonderful day.";
+
+  const [saved] = await db.insert(briefings).values({
+    date: today,
+    content,
+    weatherSummary: weatherText,
+    taskCount: todayTasks.length,
+  }).returning();
+
+  res.status(201).json({
+    ...saved,
+    generatedAt: saved.generatedAt.toISOString(),
+  });
+});
+
+router.get("/briefing/history", async (req, res) => {
+  const rows = await db
+    .select()
+    .from(briefings)
+    .orderBy(desc(briefings.date))
+    .limit(30);
+
+  res.json(rows.map(b => ({
+    ...b,
+    generatedAt: b.generatedAt.toISOString(),
+  })));
+});
+
+export default router;

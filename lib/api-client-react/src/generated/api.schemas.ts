@@ -8,3 +8,73 @@
 export interface HealthStatus {
   status: string;
 }
+
+export interface Briefing {
+  id: number;
+  date: string;
+  content: string;
+  generatedAt: string;
+  weatherSummary?: string | null;
+  taskCount?: number | null;
+}
+
+export interface Task {
+  id: number;
+  content: string;
+  completed: boolean;
+  date: string;
+  createdAt: string;
+}
+
+export interface CreateTaskBody {
+  content: string;
+  /** YYYY-MM-DD, defaults to today */
+  date?: string;
+}
+
+export interface UpdateTaskBody {
+  content?: string;
+  completed?: boolean;
+}
+
+export interface Settings {
+  id: number;
+  name: string;
+  city: string;
+  interests: string[];
+  timezone: string;
+}
+
+export interface UpdateSettingsBody {
+  name?: string;
+  city?: string;
+  interests?: string[];
+  timezone?: string;
+}
+
+export interface WeatherData {
+  city: string;
+  temperature: number;
+  feelsLike?: number;
+  condition: string;
+  humidity?: number;
+  windSpeed?: number;
+  high?: number;
+  low?: number;
+  icon?: string;
+}
+
+export interface NewsHeadline {
+  title: string;
+  source: string;
+  url: string;
+  publishedAt?: string | null;
+  category?: string | null;
+}
+
+export type ListTasksParams = {
+  /**
+   * Date filter (YYYY-MM-DD), defaults to today
+   */
+  date?: string;
+};

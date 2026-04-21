@@ -14,3 +14,145 @@ import * as zod from "zod";
 export const HealthCheckResponse = zod.object({
   status: zod.string(),
 });
+
+/**
+ * Returns the cached briefing for today, or null if not yet generated
+ * @summary Get today's briefing
+ */
+export const GetTodayBriefingResponse = zod.object({
+  id: zod.number(),
+  date: zod.string(),
+  content: zod.string(),
+  generatedAt: zod.string(),
+  weatherSummary: zod.string().nullish(),
+  taskCount: zod.number().nullish(),
+});
+
+/**
+ * Returns list of past daily briefings
+ * @summary List past briefings
+ */
+export const ListBriefingHistoryResponseItem = zod.object({
+  id: zod.number(),
+  date: zod.string(),
+  content: zod.string(),
+  generatedAt: zod.string(),
+  weatherSummary: zod.string().nullish(),
+  taskCount: zod.number().nullish(),
+});
+export const ListBriefingHistoryResponse = zod.array(
+  ListBriefingHistoryResponseItem,
+);
+
+/**
+ * Returns tasks for today
+ * @summary List tasks
+ */
+export const ListTasksQueryParams = zod.object({
+  date: zod.coerce
+    .string()
+    .optional()
+    .describe("Date filter (YYYY-MM-DD), defaults to today"),
+});
+
+export const ListTasksResponseItem = zod.object({
+  id: zod.number(),
+  content: zod.string(),
+  completed: zod.boolean(),
+  date: zod.string(),
+  createdAt: zod.string(),
+});
+export const ListTasksResponse = zod.array(ListTasksResponseItem);
+
+/**
+ * @summary Create a task
+ */
+export const CreateTaskBody = zod.object({
+  content: zod.string(),
+  date: zod.string().optional().describe("YYYY-MM-DD, defaults to today"),
+});
+
+/**
+ * @summary Update a task
+ */
+export const UpdateTaskParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const UpdateTaskBody = zod.object({
+  content: zod.string().optional(),
+  completed: zod.boolean().optional(),
+});
+
+export const UpdateTaskResponse = zod.object({
+  id: zod.number(),
+  content: zod.string(),
+  completed: zod.boolean(),
+  date: zod.string(),
+  createdAt: zod.string(),
+});
+
+/**
+ * @summary Delete a task
+ */
+export const DeleteTaskParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+/**
+ * @summary Get user settings
+ */
+export const GetSettingsResponse = zod.object({
+  id: zod.number(),
+  name: zod.string(),
+  city: zod.string(),
+  interests: zod.array(zod.string()),
+  timezone: zod.string(),
+});
+
+/**
+ * @summary Update user settings
+ */
+export const UpdateSettingsBody = zod.object({
+  name: zod.string().optional(),
+  city: zod.string().optional(),
+  interests: zod.array(zod.string()).optional(),
+  timezone: zod.string().optional(),
+});
+
+export const UpdateSettingsResponse = zod.object({
+  id: zod.number(),
+  name: zod.string(),
+  city: zod.string(),
+  interests: zod.array(zod.string()),
+  timezone: zod.string(),
+});
+
+/**
+ * Returns current weather for the user's configured city
+ * @summary Get current weather
+ */
+export const GetWeatherResponse = zod.object({
+  city: zod.string(),
+  temperature: zod.number(),
+  feelsLike: zod.number().optional(),
+  condition: zod.string(),
+  humidity: zod.number().optional(),
+  windSpeed: zod.number().optional(),
+  high: zod.number().optional(),
+  low: zod.number().optional(),
+  icon: zod.string().optional(),
+});
+
+/**
+ * Returns top news headlines
+ * @summary Get news headlines
+ */
+export const GetNewsResponseItem = zod.object({
+  title: zod.string(),
+  source: zod.string(),
+  url: zod.string(),
+  publishedAt: zod.string().nullish(),
+  category: zod.string().nullish(),
+});
+export const GetNewsResponse = zod.array(GetNewsResponseItem);
