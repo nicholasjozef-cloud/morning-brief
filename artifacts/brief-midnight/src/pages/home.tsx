@@ -4,9 +4,19 @@ import {
   useGetTodayBriefing, useGenerateBriefing, getGetTodayBriefingQueryKey,
   useGetWeather, useListTasks, useGetNews
 } from "@workspace/api-client-react";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Leaf, RefreshCw, Loader2, Sparkles, Thermometer, Droplets, Wind, ArrowUp, Newspaper } from "lucide-react";
+import { Leaf, RefreshCw, Loader2, Sparkles, Thermometer, Droplets, Wind, ArrowUp, ArrowDown, Newspaper } from "lucide-react";
+
+async function fetchBitcoinPrice(): Promise<{ usd: number; usd_24h_change: number }> {
+  const res = await fetch(
+    "https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd&include_24hr_change=true",
+    { signal: AbortSignal.timeout(8000) }
+  );
+  if (!res.ok) throw new Error("Failed to fetch BTC price");
+  const data = await res.json();
+  return data.bitcoin;
+}
 import { NewsCard } from "@/components/news-card";
 import { TaskList } from "@/components/task-list";
 import { BriefingContent } from "@/components/briefing-content";
@@ -35,12 +45,28 @@ export function Home() {
     });
   };
 
+  const { data: btc } = useQuery({
+    queryKey: ["bitcoin-price"],
+    queryFn: fetchBitcoinPrice,
+    refetchInterval: 60_000,
+    staleTime: 30_000,
+    retry: 2,
+  });
+
   const isGenerating = generateBriefingMutation.isPending;
   const completedCount = tasks?.filter((t) => t.completed).length ?? 0;
   const totalCount = tasks?.length ?? 0;
   const remainingCount = totalCount - completedCount;
   const progressPct = totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0;
   const headlineCount = headlines?.length ?? 0;
+
+  const btcPrice = btc?.usd
+    ? btc.usd >= 1000
+      ? `$${(btc.usd / 1000).toFixed(1)}k`
+      : `$${btc.usd.toLocaleString()}`
+    : null;
+  const btcChange = btc?.usd_24h_change ?? null;
+  const btcUp = btcChange !== null && btcChange >= 0;
 
   return (
     <div className="space-y-5">
@@ -97,12 +123,25 @@ export function Home() {
               <p className="text-xl font-semibold text-white">{headlineCount}</p>
               <p className="text-[10px] text-white/30 uppercase tracking-wide">Headlines</p>
             </div>
-            <div className="bg-white/5 rounded-lg border border-emerald-900/50 px-4 py-2 text-center">
-              <div className="flex items-center gap-1 text-emerald-400">
-                <ArrowUp className="w-4 h-4" />
-                <p className="text-xl font-semibold">+0.4%</p>
-              </div>
-              <p className="text-[10px] text-white/30 uppercase tracking-wide">S&amp;P 500</p>
+            <div className="bg-white/5 rounded-lg border border-emerald-900/50 px-4 py-2 text-center min-w-[72px]">
+              {btcPrice ? (
+                <>
+                  <div className={`flex items-center justify-center gap-0.5 ${btcUp ? "text-emerald-400" : "text-red-400"}`}>
+                    {btcUp
+                      ? <ArrowUp className="w-3.5 h-3.5" />
+                      : <ArrowDown className="w-3.5 h-3.5" />}
+                    <p className="text-xl font-semibold">{btcPrice}</p>
+                  </div>
+                  <p className="text-[10px] text-white/30 uppercase tracking-wide">
+                    BTC {btcChange !== null ? `${btcChange >= 0 ? "+" : ""}${btcChange.toFixed(1)}%` : ""}
+                  </p>
+                </>
+              ) : (
+                <>
+                  <Skeleton className="h-6 w-14 bg-white/10 mx-auto mb-1" />
+                  <p className="text-[10px] text-white/30 uppercase tracking-wide">BTC</p>
+                </>
+              )}
             </div>
           </div>
         </div>
