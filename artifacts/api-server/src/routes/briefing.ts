@@ -8,12 +8,12 @@ const router = Router();
 const BRIEFING_FRESHNESS_MS = 2 * 60 * 60 * 1000;
 const TIME_ZONE = "America/New_York";
 
-const TOPIC_FEEDS = [
-  "https://news.google.com/rss/search?q=economy+US&hl=en-US&gl=US&ceid=US:en",
-  "https://news.google.com/rss/search?q=politics+US&hl=en-US&gl=US&ceid=US:en",
-  "https://news.google.com/rss/search?q=finance+markets+stocks&hl=en-US&gl=US&ceid=US:en",
-  "https://news.google.com/rss/search?q=sports+NFL+NBA+MLB+-bonus+-promo+-odds+-betting+-polymarket&hl=en-US&gl=US&ceid=US:en",
-  "https://news.google.com/rss/search?q=detroit+lions+pistons+tigers+red+wings+-bonus+-promo+-odds+-betting+-polymarket&hl=en-US&gl=US&ceid=US:en",
+const TOPIC_FEEDS: Array<{ category: string; url: string }> = [
+  { category: "economy", url: "https://news.google.com/rss/search?q=economy+US&hl=en-US&gl=US&ceid=US:en" },
+  { category: "politics", url: "https://news.google.com/rss/search?q=politics+US&hl=en-US&gl=US&ceid=US:en" },
+  { category: "finance", url: "https://news.google.com/rss/search?q=finance+markets+stocks&hl=en-US&gl=US&ceid=US:en" },
+  { category: "sports", url: "https://news.google.com/rss/search?q=sports+NFL+NBA+MLB+-bonus+-promo+-odds+-betting+-polymarket&hl=en-US&gl=US&ceid=US:en" },
+  { category: "detroit sports", url: "https://news.google.com/rss/search?q=detroit+lions+pistons+tigers+red+wings+-bonus+-promo+-odds+-betting+-polymarket&hl=en-US&gl=US&ceid=US:en" },
 ];
 
 const BLOCKED_NEWS_TERMS = [
@@ -92,16 +92,17 @@ async function fetchNewsHeadlines(_interests: string[]): Promise<string[]> {
       headers: { "User-Agent": "MorningBrief/1.0" },
     });
 
-    const headlines: Array<{ title: string; publishedAt: number }> = [];
+    const headlines: Array<{ title: string; category: string; publishedAt: number }> = [];
     await Promise.allSettled(
-      TOPIC_FEEDS.map(async (feedUrl) => {
-        const feed = await parser.parseURL(feedUrl);
+      TOPIC_FEEDS.map(async ({ category, url }) => {
+        const feed = await parser.parseURL(url);
         for (const item of (feed.items ?? []).slice(0, 8)) {
           if (item.title) {
             const title = item.title.replace(/\s*-\s*[^-]+$/, "");
             if (isRealHeadline(title)) {
               headlines.push({
                 title,
+                category,
                 publishedAt: item.pubDate ? new Date(item.pubDate).getTime() : 0,
               });
             }
@@ -111,16 +112,22 @@ async function fetchNewsHeadlines(_interests: string[]): Promise<string[]> {
     );
 
     const seen = new Set<string>();
-    return headlines
+    const deduped = headlines
       .sort((a, b) => b.publishedAt - a.publishedAt)
       .filter((item) => {
         const key = item.title.slice(0, 70).toLowerCase();
         if (seen.has(key)) return false;
         seen.add(key);
         return true;
-      })
-      .map((item) => item.title)
-      .slice(0, 10);
+      });
+    const sports = deduped.filter((item) => item.category.includes("sports")).slice(0, 3);
+    const general = deduped.filter((item) => !item.category.includes("sports")).slice(0, 7);
+
+    return [
+      ...general.slice(0, 3),
+      ...sports,
+      ...general.slice(3),
+    ].slice(0, 10).map((item) => `[${item.category}] ${item.title}`);
   } catch {
     return [];
   }
@@ -197,6 +204,7 @@ ${runNote ? runNote + "\n\n" : ""}${interestNote}
 Write a personalized morning briefing in markdown format. It should:
 - Start with a warm, personal greeting that acknowledges the day and date
 - Summarize 2-3 of the most current and important happenings from the headlines above with brief, grounded context
+- Include at least one current sports headline when a sports or Detroit sports headline is available
 - Mention the day's tasks and perhaps offer a gentle perspective or encouragement
 ${runNote ? "- Briefly acknowledge today's run plan with an encouraging word\n" : ""}- End with a brief, thoughtful closing thought or intention for the day
 - Be conversational, warm, and personal — like a note from a knowledgeable friend
