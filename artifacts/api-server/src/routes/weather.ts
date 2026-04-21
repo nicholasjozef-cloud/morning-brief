@@ -27,16 +27,16 @@ router.get("/weather", async (req, res) => {
     const weather = data.weather?.[0];
     const hourly = weather?.hourly;
 
-    const high = hourly?.reduce((max: number, h: { tempC: string }) => Math.max(max, Number(h.tempC)), -99) ?? 0;
-    const low = hourly?.reduce((min: number, h: { tempC: string }) => Math.min(min, Number(h.tempC)), 99) ?? 0;
+    const high = hourly?.reduce((max: number, h: { tempF: string }) => Math.max(max, Number(h.tempF)), -999) ?? 0;
+    const low = hourly?.reduce((min: number, h: { tempF: string }) => Math.min(min, Number(h.tempF)), 999) ?? 0;
 
     const result = {
       city,
-      temperature: Number(current?.temp_C ?? 0),
-      feelsLike: Number(current?.FeelsLikeC ?? 0),
+      temperature: Number(current?.temp_F ?? 0),
+      feelsLike: Number(current?.FeelsLikeF ?? 0),
       condition: current?.weatherDesc?.[0]?.value ?? "Unknown",
       humidity: Number(current?.humidity ?? 0),
-      windSpeed: Number(current?.windspeedKmph ?? 0),
+      windSpeed: Math.round(Number(current?.windspeedMiles ?? 0)),
       high: Math.round(high),
       low: Math.round(low),
       icon: current?.weatherDesc?.[0]?.value ?? "",
@@ -52,13 +52,16 @@ router.get("/weather", async (req, res) => {
 interface WttrResponse {
   current_condition?: Array<{
     temp_C?: string;
+    temp_F?: string;
     FeelsLikeC?: string;
+    FeelsLikeF?: string;
     weatherDesc?: Array<{ value?: string }>;
     humidity?: string;
     windspeedKmph?: string;
+    windspeedMiles?: string;
   }>;
   weather?: Array<{
-    hourly?: Array<{ tempC: string }>;
+    hourly?: Array<{ tempC: string; tempF: string }>;
   }>;
 }
 

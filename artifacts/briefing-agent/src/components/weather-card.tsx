@@ -48,7 +48,7 @@ export function WeatherCard() {
       <div className="flex items-center justify-between">
         <div>
           <div className="text-5xl font-light tracking-tighter text-foreground">
-            {Math.round(weather.temperature)}°
+            {Math.round(weather.temperature)}°F
           </div>
           <div className="text-sm text-muted-foreground mt-1 capitalize font-medium">
             {weather.condition}
@@ -64,8 +64,8 @@ export function WeatherCard() {
           <div className="flex items-center gap-2">
             <Thermometer className="w-4 h-4 text-muted-foreground" />
             <div className="text-sm">
-              <span className="text-foreground font-medium">H: {Math.round(weather.high)}°</span>
-              <span className="text-muted-foreground ml-2">L: {Math.round(weather.low)}°</span>
+              <span className="text-foreground font-medium">H: {Math.round(weather.high)}°F</span>
+              <span className="text-muted-foreground ml-2">L: {Math.round(weather.low)}°F</span>
             </div>
           </div>
         )}
