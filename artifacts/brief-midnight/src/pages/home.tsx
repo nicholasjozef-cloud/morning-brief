@@ -132,9 +132,9 @@ export function Home() {
       </motion.div>
 
       {/* Main Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
         {/* Left: Briefing + News */}
-        <div className="lg:col-span-2 space-y-5">
+        <div className="md:col-span-2 space-y-5">
           {/* Briefing Card */}
           <section className="bg-card rounded-2xl border border-white/5 p-6">
             {isBriefingLoading ? (
