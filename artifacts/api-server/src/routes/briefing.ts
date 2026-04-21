@@ -5,6 +5,8 @@ import { openai } from "@workspace/integrations-openai-ai-server";
 import Parser from "rss-parser";
 
 const router = Router();
+const BRIEFING_FRESHNESS_MS = 2 * 60 * 60 * 1000;
+const TIME_ZONE = "America/New_York";
 
 const TOPIC_FEEDS = [
   "https://news.google.com/rss/search?q=economy+US&hl=en-US&gl=US&ceid=US:en",
@@ -34,6 +36,21 @@ const BLOCKED_NEWS_TERMS = [
   "sweepstakes",
   "wager",
 ];
+
+function todayInEastern(): string {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: TIME_ZONE,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(new Date());
+
+  const year = parts.find((part) => part.type === "year")?.value;
+  const month = parts.find((part) => part.type === "month")?.value;
+  const day = parts.find((part) => part.type === "day")?.value;
+
+  return `${year}-${month}-${day}`;
+}
 
 function isRealHeadline(title: string): boolean {
   const normalized = title.toLowerCase();
@@ -75,47 +92,53 @@ async function fetchNewsHeadlines(_interests: string[]): Promise<string[]> {
       headers: { "User-Agent": "MorningBrief/1.0" },
     });
 
-    const headlines: string[] = [];
+    const headlines: Array<{ title: string; publishedAt: number }> = [];
     await Promise.allSettled(
       TOPIC_FEEDS.map(async (feedUrl) => {
         const feed = await parser.parseURL(feedUrl);
-        for (const item of (feed.items ?? []).slice(0, 6)) {
+        for (const item of (feed.items ?? []).slice(0, 8)) {
           if (item.title) {
             const title = item.title.replace(/\s*-\s*[^-]+$/, "");
-            if (isRealHeadline(title)) headlines.push(title);
+            if (isRealHeadline(title)) {
+              headlines.push({
+                title,
+                publishedAt: item.pubDate ? new Date(item.pubDate).getTime() : 0,
+              });
+            }
           }
         }
       })
     );
 
-    return [...new Set(headlines)].slice(0, 10);
+    const seen = new Set<string>();
+    return headlines
+      .sort((a, b) => b.publishedAt - a.publishedAt)
+      .filter((item) => {
+        const key = item.title.slice(0, 70).toLowerCase();
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      })
+      .map((item) => item.title)
+      .slice(0, 10);
   } catch {
     return [];
   }
 }
 
-router.get("/briefing/today", async (req, res) => {
-  const today = new Date().toISOString().split("T")[0];
-  const [briefing] = await db
-    .select()
-    .from(briefings)
-    .where(eq(briefings.date, today))
-    .orderBy(desc(briefings.generatedAt))
-    .limit(1);
-
-  if (!briefing) {
-    res.status(404).json({ error: "No briefing for today" });
-    return;
-  }
-
-  res.json({
+function serializeBriefing(briefing: typeof briefings.$inferSelect) {
+  return {
     ...briefing,
     generatedAt: briefing.generatedAt.toISOString(),
-  });
-});
+  };
+}
 
-router.post("/briefing/generate", async (req, res) => {
-  const today = new Date().toISOString().split("T")[0];
+function isFresh(briefing: typeof briefings.$inferSelect): boolean {
+  return Date.now() - briefing.generatedAt.getTime() < BRIEFING_FRESHNESS_MS;
+}
+
+async function generateAndSaveBriefing() {
+  const today = todayInEastern();
 
   const [userSettings] = await db.select().from(settings).limit(1);
   const userName = userSettings?.name || "there";
@@ -136,8 +159,8 @@ router.post("/briefing/generate", async (req, res) => {
   ]);
 
   const date = new Date();
-  const dayName = date.toLocaleDateString("en-US", { weekday: "long" });
-  const dateFormatted = date.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
+  const dayName = date.toLocaleDateString("en-US", { weekday: "long", timeZone: TIME_ZONE });
+  const dateFormatted = date.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: TIME_ZONE });
 
   const taskList = todayTasks.length > 0
     ? todayTasks.map((t, i) => `${i + 1}. ${t.content}${t.completed ? " (done)" : ""}`).join("\n")
@@ -159,9 +182,11 @@ router.post("/briefing/generate", async (req, res) => {
 
 Today is ${dayName}, ${dateFormatted}.
 
+Use the freshest available headlines below as the source of truth for current happenings. Prioritize stories that appear newest, materially important, and relevant to the user's interests. Do not invent facts beyond these headlines.
+
 Weather: ${weatherText}
 
-Top news headlines:
+Current top headlines:
 ${newsSection}
 
 Today's tasks:
@@ -171,7 +196,7 @@ ${runNote ? runNote + "\n\n" : ""}${interestNote}
 
 Write a personalized morning briefing in markdown format. It should:
 - Start with a warm, personal greeting that acknowledges the day and date
-- Weave in 2-3 of the most interesting news stories with brief commentary that reflects the user's interests
+- Summarize 2-3 of the most current and important happenings from the headlines above with brief, grounded context
 - Mention the day's tasks and perhaps offer a gentle perspective or encouragement
 ${runNote ? "- Briefly acknowledge today's run plan with an encouraging word\n" : ""}- End with a brief, thoughtful closing thought or intention for the day
 - Be conversational, warm, and personal — like a note from a knowledgeable friend
@@ -196,10 +221,40 @@ ${runNote ? "- Briefly acknowledge today's run plan with an encouraging word\n" 
     newsCount: newsHeadlines.length,
   }).returning();
 
-  res.status(201).json({
-    ...saved,
-    generatedAt: saved.generatedAt.toISOString(),
-  });
+  return saved;
+}
+
+router.get("/briefing/today", async (req, res) => {
+  try {
+    const today = todayInEastern();
+    const [briefing] = await db
+      .select()
+      .from(briefings)
+      .where(eq(briefings.date, today))
+      .orderBy(desc(briefings.generatedAt))
+      .limit(1);
+
+    if (briefing && isFresh(briefing)) {
+      res.json(serializeBriefing(briefing));
+      return;
+    }
+
+    const generated = await generateAndSaveBriefing();
+    res.json(serializeBriefing(generated));
+  } catch (err) {
+    req.log?.error({ err }, "Briefing fetch/generation failed");
+    res.status(500).json({ error: "Unable to generate briefing" });
+  }
+});
+
+router.post("/briefing/generate", async (req, res) => {
+  try {
+    const saved = await generateAndSaveBriefing();
+    res.status(201).json(serializeBriefing(saved));
+  } catch (err) {
+    req.log?.error({ err }, "Manual briefing generation failed");
+    res.status(500).json({ error: "Unable to generate briefing" });
+  }
 });
 
 router.get("/briefing/history", async (req, res) => {
@@ -209,10 +264,7 @@ router.get("/briefing/history", async (req, res) => {
     .orderBy(desc(briefings.generatedAt))
     .limit(30);
 
-  res.json(history.map(b => ({
-    ...b,
-    generatedAt: b.generatedAt.toISOString(),
-  })));
+  res.json(history.map(serializeBriefing));
 });
 
 export default router;
