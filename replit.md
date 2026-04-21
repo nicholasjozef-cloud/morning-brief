@@ -15,6 +15,7 @@ A warm daily morning briefing app. Generates AI-written briefings combining live
 - Good Morning greeting with live date
 - AI-generated daily briefing (OpenAI via Replit proxy, model: gpt-4o-mini)
 - Live weather card (wttr.in, no API key needed)
+- Your Day card showing today's Google Calendar events
 - News headlines (BBC News + TechCrunch via RSS)
 - Today's Intentions (task CRUD)
 - Briefing history view
@@ -27,6 +28,7 @@ A warm daily morning briefing app. Generates AI-written briefings combining live
 - `GET /api/settings` + `PUT /api/settings` — singleton settings row
 - `GET /api/weather` — proxy to wttr.in JSON API
 - `GET /api/news` — BBC + TechCrunch RSS headlines via rss-parser
+- `GET /api/calendar/today` — fetch today's primary Google Calendar events
 
 ## Stack
 
