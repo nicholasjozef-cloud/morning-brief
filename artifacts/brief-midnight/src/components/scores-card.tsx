@@ -52,7 +52,7 @@ export function ScoresCard() {
     >
       <div className="flex items-center gap-2 mb-4">
         <Trophy className="w-3.5 h-3.5 text-emerald-400" />
-        <p className="text-xs font-semibold text-white/40 uppercase tracking-wider">Yesterday's Scores</p>
+        <p className="text-xs font-semibold text-white/40 uppercase tracking-wider">Detroit Sports Scores</p>
       </div>
 
       <div className="space-y-3">
