@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/midnight/"
+title = "Morning Brief — Midnight"
+version = "1.0.0"
+id = "artifacts/brief-midnight"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/midnight/" ]
+localPort = 21324
+
+[services.development]
+run = "pnpm --filter @workspace/brief-midnight run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/brief-midnight", "run", "build" ]
+publicDir = "artifacts/brief-midnight/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "21324"
+BASE_PATH = "/midnight/"
