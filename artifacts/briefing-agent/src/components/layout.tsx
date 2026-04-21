@@ -1,6 +1,6 @@
 import { Link, useLocation } from "wouter";
 import { format } from "date-fns";
-import { Settings, History, Sun, Menu } from "lucide-react";
+import { Settings, History, Leaf, Menu } from "lucide-react";
 import { Button } from "./ui/button";
 import { ReactNode } from "react";
 import { Sheet, SheetContent, SheetTrigger } from "./ui/sheet";
@@ -9,20 +9,20 @@ export function Layout({ children }: { children: ReactNode }) {
   const [location] = useLocation();
 
   const navItems = [
-    { href: "/", label: "Today", icon: Sun },
-    { href: "/history", label: "History", icon: History },
-    { href: "/settings", label: "Settings", icon: Settings },
+    { href: "/", label: "Today" },
+    { href: "/history", label: "History" },
+    { href: "/settings", label: "Settings" },
   ];
 
   return (
     <div className="min-h-[100dvh] bg-background text-foreground flex flex-col font-sans">
-      <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-        <div className="container mx-auto max-w-4xl px-4 h-16 flex items-center justify-between">
+      <header className="sticky top-0 z-50 w-full bg-[#1e2d1f] border-b border-black/20 shadow-sm">
+        <div className="container mx-auto max-w-6xl px-6 h-12 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center text-primary">
-              <Sun className="w-5 h-5" />
+            <div className="w-6 h-6 rounded-full bg-emerald-500 flex items-center justify-center">
+              <Leaf className="w-3.5 h-3.5 text-[#1e2d1f]" />
             </div>
-            <span className="font-serif text-xl font-medium tracking-tight text-primary-foreground drop-shadow-sm" style={{ color: 'var(--primary)' }}>
+            <span className="text-base font-semibold text-white tracking-tight">
               Morning Brief
             </span>
           </div>
@@ -31,10 +31,14 @@ export function Layout({ children }: { children: ReactNode }) {
           <nav className="hidden md:flex items-center gap-6">
             {navItems.map((item) => {
               const isActive = location === item.href;
-              const Icon = item.icon;
               return (
-                <Link key={item.href} href={item.href} className={`flex items-center gap-2 text-sm font-medium transition-colors hover:text-primary ${isActive ? "text-primary" : "text-muted-foreground"}`}>
-                  <Icon className="w-4 h-4" />
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={`text-sm font-medium transition-colors ${
+                    isActive ? "text-emerald-400" : "text-white/50 hover:text-white/80"
+                  }`}
+                >
                   {item.label}
                 </Link>
               );
@@ -44,18 +48,24 @@ export function Layout({ children }: { children: ReactNode }) {
           {/* Mobile Nav */}
           <Sheet>
             <SheetTrigger asChild className="md:hidden">
-              <Button variant="ghost" size="icon" className="text-primary">
-                <Menu className="w-6 h-6" />
+              <Button variant="ghost" size="icon" className="text-white/70 hover:text-white hover:bg-white/10">
+                <Menu className="w-5 h-5" />
               </Button>
             </SheetTrigger>
-            <SheetContent side="right" className="w-[250px] sm:w-[300px]">
-              <nav className="flex flex-col gap-4 mt-8">
+            <SheetContent side="right" className="w-[250px] bg-[#1e2d1f] border-l border-white/10">
+              <nav className="flex flex-col gap-2 mt-8">
                 {navItems.map((item) => {
                   const isActive = location === item.href;
-                  const Icon = item.icon;
                   return (
-                    <Link key={item.href} href={item.href} className={`flex items-center gap-3 px-4 py-3 rounded-md text-sm font-medium transition-colors hover:bg-muted ${isActive ? "bg-primary/10 text-primary" : "text-foreground"}`}>
-                      <Icon className="w-5 h-5" />
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      className={`flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-colors ${
+                        isActive
+                          ? "bg-emerald-500/20 text-emerald-400"
+                          : "text-white/60 hover:bg-white/5 hover:text-white"
+                      }`}
+                    >
                       {item.label}
                     </Link>
                   );
@@ -66,13 +76,13 @@ export function Layout({ children }: { children: ReactNode }) {
         </div>
       </header>
 
-      <main className="flex-1 container mx-auto max-w-4xl px-4 py-8 md:py-12">
+      <main className="flex-1 container mx-auto max-w-6xl px-6 py-6 md:py-8">
         {children}
       </main>
 
-      <footer className="border-t border-border/40 py-6 mt-12">
-        <div className="container mx-auto max-w-4xl px-4 text-center text-sm text-muted-foreground">
-          <p>Have a wonderful day. {format(new Date(), "MMMM d, yyyy")}</p>
+      <footer className="border-t border-border/40 py-4 mt-8">
+        <div className="container mx-auto max-w-6xl px-6 text-center text-sm text-muted-foreground">
+          {format(new Date(), "MMMM d, yyyy")}
         </div>
       </footer>
     </div>

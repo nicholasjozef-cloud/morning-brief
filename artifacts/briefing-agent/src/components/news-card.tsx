@@ -9,15 +9,13 @@ export function NewsCard() {
 
   if (isLoading) {
     return (
-      <div className="space-y-4">
-        {[1, 2, 3].map((i) => (
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+        {[1, 2, 3, 4].map((i) => (
           <div key={i} className="bg-card rounded-xl p-4 border border-border/50">
-            <Skeleton className="h-5 w-full mb-2" />
-            <Skeleton className="h-5 w-3/4 mb-4" />
-            <div className="flex justify-between">
-              <Skeleton className="h-3 w-20" />
-              <Skeleton className="h-3 w-16" />
-            </div>
+            <Skeleton className="h-3 w-20 mb-3" />
+            <Skeleton className="h-4 w-full mb-1" />
+            <Skeleton className="h-4 w-3/4 mb-3" />
+            <Skeleton className="h-3 w-16" />
           </div>
         ))}
       </div>
@@ -34,38 +32,32 @@ export function NewsCard() {
   }
 
   return (
-    <div className="space-y-3">
-      {headlines.slice(0, 4).map((headline, index) => (
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+      {headlines.slice(0, 6).map((headline, index) => (
         <motion.a
           key={index}
           href={headline.url}
           target="_blank"
           rel="noopener noreferrer"
-          initial={{ opacity: 0, y: 10 }}
+          initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: index * 0.1 }}
-          className="block group bg-card hover:bg-muted/30 rounded-xl p-4 border border-border/50 transition-colors"
+          transition={{ delay: index * 0.07 }}
+          className="group bg-card rounded-xl p-4 border border-border/50 hover:border-primary/30 transition-colors shadow-sm"
         >
-          <h4 className="text-base font-medium leading-snug text-foreground group-hover:text-primary transition-colors line-clamp-2 mb-3">
-            {headline.title}
-          </h4>
-          
-          <div className="flex items-center justify-between text-xs text-muted-foreground">
-            <div className="flex items-center gap-2">
-              <span className="font-semibold px-2 py-0.5 bg-muted rounded-full">
-                {headline.source}
-              </span>
-              {headline.category && (
-                <span className="capitalize">{headline.category}</span>
-              )}
-            </div>
-            <div className="flex items-center gap-1.5">
-              {headline.publishedAt && !isNaN(new Date(headline.publishedAt).getTime()) && (
-                <span>{format(new Date(headline.publishedAt), "MMM d")}</span>
-              )}
-              <ExternalLink className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity" />
-            </div>
+          <div className="flex items-start justify-between mb-2">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-primary">
+              {headline.source}
+            </span>
+            <ExternalLink className="w-3 h-3 text-border group-hover:text-muted-foreground transition-colors shrink-0" />
           </div>
+          <p className="text-sm font-medium leading-snug text-foreground group-hover:text-primary transition-colors line-clamp-2 mb-2">
+            {headline.title}
+          </p>
+          {headline.publishedAt && !isNaN(new Date(headline.publishedAt).getTime()) && (
+            <p className="text-xs text-muted-foreground">
+              {format(new Date(headline.publishedAt), "MMM d")}
+            </p>
+          )}
         </motion.a>
       ))}
     </div>

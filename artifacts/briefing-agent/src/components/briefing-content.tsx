@@ -12,7 +12,7 @@ export function BriefingContent({ content }: BriefingContentProps) {
     <motion.div 
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      className="prose prose-orange dark:prose-invert max-w-none 
+      className="prose prose-green dark:prose-invert max-w-none 
                  prose-headings:font-serif prose-headings:font-normal
                  prose-p:leading-relaxed prose-p:text-foreground/90
                  prose-strong:font-semibold prose-strong:text-foreground
