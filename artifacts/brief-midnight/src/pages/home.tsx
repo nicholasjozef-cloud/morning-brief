@@ -2,7 +2,7 @@ import { format } from "date-fns";
 import { motion } from "framer-motion";
 import {
   useGetTodayBriefing, useGenerateBriefing, getGetTodayBriefingQueryKey,
-  useGetWeather, useListTasks, useGetNews
+  useGetWeather, useGetNews
 } from "@workspace/api-client-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -18,16 +18,14 @@ async function fetchBitcoinPrice(): Promise<{ usd: number; usd_24h_change: numbe
   return data.bitcoin;
 }
 import { NewsCard } from "@/components/news-card";
-import { TaskList } from "@/components/task-list";
+import { ScoresCard } from "@/components/scores-card";
 import { BriefingContent } from "@/components/briefing-content";
 import { useToast } from "@/hooks/use-toast";
 
-const today = format(new Date(), "yyyy-MM-dd");
 
 export function Home() {
   const { data: briefing, isLoading: isBriefingLoading } = useGetTodayBriefing();
   const { data: weather } = useGetWeather();
-  const { data: tasks } = useListTasks({ date: today });
   const { data: headlines } = useGetNews();
   const generateBriefingMutation = useGenerateBriefing();
   const queryClient = useQueryClient();
@@ -54,10 +52,6 @@ export function Home() {
   });
 
   const isGenerating = generateBriefingMutation.isPending;
-  const completedCount = tasks?.filter((t) => t.completed).length ?? 0;
-  const totalCount = tasks?.length ?? 0;
-  const remainingCount = totalCount - completedCount;
-  const progressPct = totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0;
   const headlineCount = headlines?.length ?? 0;
 
   const btcPrice = btc?.usd
@@ -113,10 +107,6 @@ export function Home() {
           )}
 
           <div className="ml-auto flex gap-3 flex-wrap">
-            <div className="bg-white/5 rounded-lg border border-emerald-900/50 px-4 py-2 text-center">
-              <p className="text-xl font-semibold text-white">{remainingCount}</p>
-              <p className="text-[10px] text-white/30 uppercase tracking-wide">Tasks left</p>
-            </div>
             <div className="bg-white/5 rounded-lg border border-emerald-900/50 px-4 py-2 text-center min-w-[72px]">
               {btcPrice ? (
                 <>
@@ -209,34 +199,9 @@ export function Home() {
           </section>
         </div>
 
-        {/* Right: Tasks + Progress */}
+        {/* Right: Scores */}
         <div className="space-y-5">
-          <div className="bg-card rounded-2xl border border-white/5 p-5">
-            <p className="text-sm font-semibold text-white/50 mb-4">Today's Intentions</p>
-            <TaskList date={today} />
-          </div>
-
-          {totalCount > 0 && (
-            <motion.div
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="bg-card rounded-2xl border border-white/5 p-5"
-            >
-              <p className="text-xs font-semibold text-white/30 uppercase tracking-wider mb-3">Daily Progress</p>
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-sm text-white/40">{completedCount} of {totalCount} complete</span>
-                <span className="text-sm font-semibold text-emerald-400">{progressPct}%</span>
-              </div>
-              <div className="h-1.5 bg-white/5 rounded-full overflow-hidden">
-                <motion.div
-                  className="h-full bg-emerald-500 rounded-full"
-                  initial={{ width: 0 }}
-                  animate={{ width: `${progressPct}%` }}
-                  transition={{ duration: 0.6, ease: "easeOut" }}
-                />
-              </div>
-            </motion.div>
-          )}
+          <ScoresCard />
         </div>
       </div>
     </div>
