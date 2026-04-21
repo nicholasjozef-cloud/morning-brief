@@ -131,78 +131,73 @@ export function Home() {
         </div>
       </motion.div>
 
-      {/* Main Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-        {/* Left: Briefing + News */}
-        <div className="md:col-span-2 space-y-5">
-          {/* Briefing Card */}
-          <section className="bg-card rounded-2xl border border-white/5 p-6">
-            {isBriefingLoading ? (
-              <div className="space-y-3">
-                <Skeleton className="h-5 w-1/2 bg-white/10" />
-                <Skeleton className="h-4 w-full bg-white/10" />
-                <Skeleton className="h-4 w-full bg-white/10" />
-                <Skeleton className="h-4 w-5/6 bg-white/10" />
-                <Skeleton className="h-20 w-full mt-3 bg-white/10" />
-              </div>
-            ) : briefing ? (
-              <div className="space-y-5">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2 text-emerald-400">
-                    <Sparkles className="w-4 h-4" />
-                    <span className="text-sm font-semibold">Today's Overview</span>
-                  </div>
-                  <button
-                    onClick={handleGenerate}
-                    disabled={isGenerating}
-                    className="text-xs text-white/25 hover:text-emerald-400 transition-colors disabled:opacity-50 flex items-center gap-1.5"
-                  >
-                    {isGenerating
-                      ? <Loader2 className="w-3 h-3 animate-spin" />
-                      : <RefreshCw className="w-3 h-3" />}
-                    Regenerate
-                  </button>
+      {/* Main Stack */}
+      <div className="space-y-5">
+        {/* Scores */}
+        <ScoresCard />
+
+        {/* Briefing Card */}
+        <section className="bg-card rounded-2xl border border-white/5 p-6">
+          {isBriefingLoading ? (
+            <div className="space-y-3">
+              <Skeleton className="h-5 w-1/2 bg-white/10" />
+              <Skeleton className="h-4 w-full bg-white/10" />
+              <Skeleton className="h-4 w-full bg-white/10" />
+              <Skeleton className="h-4 w-5/6 bg-white/10" />
+              <Skeleton className="h-20 w-full mt-3 bg-white/10" />
+            </div>
+          ) : briefing ? (
+            <div className="space-y-5">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2 text-emerald-400">
+                  <Sparkles className="w-4 h-4" />
+                  <span className="text-sm font-semibold">Today's Overview</span>
                 </div>
-                <BriefingContent content={briefing.content} />
-              </div>
-            ) : (
-              <div className="py-10 flex flex-col items-center text-center space-y-4">
-                <div className="w-14 h-14 bg-emerald-500/10 rounded-full flex items-center justify-center">
-                  <Leaf className="w-7 h-7 text-emerald-400" />
-                </div>
-                <h3 className="text-base font-medium text-white/70">No briefing for today yet</h3>
-                <p className="text-sm text-white/30 max-w-sm">
-                  Generate a personalized summary of your weather, news, and tasks for the day.
-                </p>
                 <button
                   onClick={handleGenerate}
                   disabled={isGenerating}
-                  className="flex items-center gap-2 px-7 py-2.5 bg-emerald-500 text-[#0a0f0a] rounded-full text-sm font-semibold hover:bg-emerald-400 transition-colors disabled:opacity-50"
+                  className="text-xs text-white/25 hover:text-emerald-400 transition-colors disabled:opacity-50 flex items-center gap-1.5"
                 >
-                  {isGenerating ? (
-                    <><Loader2 className="w-4 h-4 animate-spin" />Preparing your morning...</>
-                  ) : (
-                    <><Sparkles className="w-4 h-4" />Generate Briefing</>
-                  )}
+                  {isGenerating
+                    ? <Loader2 className="w-3 h-3 animate-spin" />
+                    : <RefreshCw className="w-3 h-3" />}
+                  Regenerate
                 </button>
               </div>
-            )}
-          </section>
-
-          {/* News */}
-          <section className="space-y-3">
-            <div className="flex items-center gap-2 px-1">
-              <Newspaper className="w-4 h-4 text-white/20" />
-              <span className="text-sm font-semibold text-white/40">Top Stories</span>
+              <BriefingContent content={briefing.content} />
             </div>
-            <NewsCard />
-          </section>
-        </div>
+          ) : (
+            <div className="py-10 flex flex-col items-center text-center space-y-4">
+              <div className="w-14 h-14 bg-emerald-500/10 rounded-full flex items-center justify-center">
+                <Leaf className="w-7 h-7 text-emerald-400" />
+              </div>
+              <h3 className="text-base font-medium text-white/70">No briefing for today yet</h3>
+              <p className="text-sm text-white/30 max-w-sm">
+                Generate a personalized summary of your weather, news, and tasks for the day.
+              </p>
+              <button
+                onClick={handleGenerate}
+                disabled={isGenerating}
+                className="flex items-center gap-2 px-7 py-2.5 bg-emerald-500 text-[#0a0f0a] rounded-full text-sm font-semibold hover:bg-emerald-400 transition-colors disabled:opacity-50"
+              >
+                {isGenerating ? (
+                  <><Loader2 className="w-4 h-4 animate-spin" />Preparing your morning...</>
+                ) : (
+                  <><Sparkles className="w-4 h-4" />Generate Briefing</>
+                )}
+              </button>
+            </div>
+          )}
+        </section>
 
-        {/* Right: Scores */}
-        <div className="space-y-5">
-          <ScoresCard />
-        </div>
+        {/* News */}
+        <section className="space-y-3">
+          <div className="flex items-center gap-2 px-1">
+            <Newspaper className="w-4 h-4 text-white/20" />
+            <span className="text-sm font-semibold text-white/40">Top Stories</span>
+          </div>
+          <NewsCard />
+        </section>
       </div>
     </div>
   );
