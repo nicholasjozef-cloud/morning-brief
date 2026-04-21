@@ -19,7 +19,6 @@ async function fetchBitcoinPrice(): Promise<{ usd: number; usd_24h_change: numbe
 }
 import { NewsCard } from "@/components/news-card";
 import { ScoresCard } from "@/components/scores-card";
-import { RunCard } from "@/components/run-card";
 import { DayCard } from "@/components/day-card";
 import { BriefingContent } from "@/components/briefing-content";
 import { useToast } from "@/hooks/use-toast";
@@ -137,9 +136,6 @@ export function Home() {
       <div className="space-y-4 sm:space-y-5">
         {/* Your Day */}
         <DayCard />
-
-        {/* Daily Run */}
-        <RunCard />
 
         {/* Scores */}
         <ScoresCard />

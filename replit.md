@@ -16,6 +16,7 @@ A warm daily morning briefing app. Generates AI-written briefings combining live
 - AI-generated daily briefing (OpenAI via Replit proxy, model: gpt-4o-mini)
 - Live weather card (wttr.in, no API key needed)
 - Your Day card showing today's Google Calendar events
+- Detroit Sports Scores card for recent Detroit team results
 - News headlines (BBC News + TechCrunch via RSS)
 - Today's Intentions (task CRUD)
 - Briefing history view

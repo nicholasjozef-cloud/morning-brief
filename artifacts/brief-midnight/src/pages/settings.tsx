@@ -5,8 +5,8 @@ import { useForm } from "react-hook-form";
 import * as z from "zod";
 import { motion } from "framer-motion";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, Settings2, Footprints } from "lucide-react";
-import { useEffect, useState } from "react";
+import { Loader2, Settings2 } from "lucide-react";
+import { useEffect } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 
 const settingsSchema = z.object({
@@ -17,16 +17,6 @@ const settingsSchema = z.object({
 });
 
 type SettingsValues = z.infer<typeof settingsSchema>;
-
-const DAYS = [
-  { index: "1", label: "Monday" },
-  { index: "2", label: "Tuesday" },
-  { index: "3", label: "Wednesday" },
-  { index: "4", label: "Thursday" },
-  { index: "5", label: "Friday" },
-  { index: "6", label: "Saturday" },
-  { index: "0", label: "Sunday" },
-];
 
 function Field({ label, description, error, children }: {
   label: string;
@@ -40,86 +30,6 @@ function Field({ label, description, error, children }: {
       {children}
       {description && <p className="text-xs text-white/25">{description}</p>}
       {error && <p className="text-xs text-red-400">{error}</p>}
-    </div>
-  );
-}
-
-async function fetchRunSchedule(): Promise<Record<string, string>> {
-  const res = await fetch("/api/run-schedule");
-  if (!res.ok) throw new Error("Failed to fetch run schedule");
-  return res.json();
-}
-
-async function saveRunSchedule(schedule: Record<string, string>): Promise<Record<string, string>> {
-  const res = await fetch("/api/run-schedule", {
-    method: "PUT",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(schedule),
-  });
-  if (!res.ok) throw new Error("Failed to save run schedule");
-  return res.json();
-}
-
-function RunScheduleSection() {
-  const { toast } = useToast();
-  const [draft, setDraft] = useState<Record<string, string>>({});
-
-  const { data: schedule, isLoading } = useQuery({
-    queryKey: ["run-schedule"],
-    queryFn: fetchRunSchedule,
-  });
-
-  useEffect(() => {
-    if (schedule) setDraft(schedule);
-  }, [schedule]);
-
-  const saveMutation = useMutation({
-    mutationFn: saveRunSchedule,
-    onSuccess: () => toast({ title: "Run schedule saved" }),
-    onError: () => toast({ title: "Error saving schedule", variant: "destructive" }),
-  });
-
-  return (
-    <div className="bg-card rounded-2xl p-6 border border-white/5">
-      <div className="flex items-center gap-2 mb-6 pb-4 border-b border-white/5">
-        <Footprints className="w-4 h-4 text-emerald-400" />
-        <h2 className="text-base font-medium text-white/80">Weekly Run Schedule</h2>
-      </div>
-
-      {isLoading ? (
-        <div className="space-y-4">
-          {DAYS.map(d => <Skeleton key={d.index} className="h-10 w-full bg-white/5" />)}
-        </div>
-      ) : (
-        <div className="space-y-4">
-          <p className="text-xs text-white/30 -mt-2 mb-4">
-            Enter your planned run for each day. Use "Rest" or leave blank for days off.
-            This auto-fills the home screen and is included in your morning briefing.
-          </p>
-          {DAYS.map(({ index, label }) => (
-            <div key={index} className="flex items-center gap-4">
-              <span className="text-sm text-white/40 w-24 shrink-0">{label}</span>
-              <input
-                value={draft[index] ?? ""}
-                onChange={e => setDraft(prev => ({ ...prev, [index]: e.target.value }))}
-                placeholder="e.g. 5 miles easy, Rest, Cross train..."
-                className="flex-1 text-sm bg-white/5 border border-white/10 rounded-lg px-3 py-2.5 text-white/80 placeholder:text-white/20 outline-none focus:border-emerald-700 transition-colors"
-              />
-            </div>
-          ))}
-
-          <div className="pt-2 flex justify-end">
-            <button
-              onClick={() => saveMutation.mutate(draft)}
-              disabled={saveMutation.isPending}
-              className="flex items-center gap-2 px-7 py-2.5 bg-emerald-500 text-[#0a0f0a] rounded-full text-sm font-semibold hover:bg-emerald-400 transition-colors disabled:opacity-50"
-            >
-              {saveMutation.isPending && <Loader2 className="w-4 h-4 animate-spin" />}
-              Save Schedule
-            </button>
-          </div>
-        </div>
-      )}
     </div>
   );
 }
@@ -243,8 +153,6 @@ export function Settings() {
           </form>
         )}
       </div>
-
-      <RunScheduleSection />
     </div>
   );
 }

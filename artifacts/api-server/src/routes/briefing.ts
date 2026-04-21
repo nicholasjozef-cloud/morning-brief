@@ -151,9 +151,6 @@ async function generateAndSaveBriefing() {
   const userName = userSettings?.name || "there";
   const city = userSettings?.city || "New York";
   const interests = userSettings?.interests ?? [];
-  const runSchedule = (userSettings as unknown as { run_schedule?: Record<string, string> })?.run_schedule ?? {};
-  const dayOfWeek = new Date().getDay().toString();
-  const todayRun = runSchedule[dayOfWeek] ?? null;
 
   const todayTasks = await db
     .select()
@@ -181,10 +178,6 @@ async function generateAndSaveBriefing() {
     ? `The user's interests include: ${interests.join(", ")}.`
     : "";
 
-  const runNote = todayRun
-    ? `Today's planned run: ${todayRun}`
-    : "";
-
   const prompt = `You are a warm, thoughtful morning briefing writer. Write today's morning briefing for ${userName}.
 
 Today is ${dayName}, ${dateFormatted}.
@@ -196,14 +189,14 @@ Weather: ${weatherText}
 Current top headlines:
 ${newsSection}
 
-${runNote ? runNote + "\n\n" : ""}${interestNote}
+${interestNote}
 
 Write a personalized morning briefing in markdown format. It should:
 - Start with a warm, personal greeting that acknowledges the day and date
 - Summarize 2-3 of the most current and important happenings from the headlines above with brief, grounded context
 - Include at least one current sports headline when a sports or Detroit sports headline is available
-- Do not include tasks, calendar events, a "Your day" section, or an intention section
-${runNote ? "- Briefly acknowledge today's run plan with an encouraging word\n" : ""}- End with one short closing sentence, not a separate section
+- Do not include tasks, calendar events, runs, a "Your day" section, or an intention section
+- End with one short closing sentence, not a separate section
 - Be conversational, warm, and personal — like a note from a knowledgeable friend
 - Be approximately 180-260 words
 - Use markdown headings and formatting tastefully
