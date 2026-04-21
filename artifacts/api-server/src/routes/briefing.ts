@@ -196,19 +196,16 @@ Weather: ${weatherText}
 Current top headlines:
 ${newsSection}
 
-Today's tasks:
-${taskList}
-
 ${runNote ? runNote + "\n\n" : ""}${interestNote}
 
 Write a personalized morning briefing in markdown format. It should:
 - Start with a warm, personal greeting that acknowledges the day and date
 - Summarize 2-3 of the most current and important happenings from the headlines above with brief, grounded context
 - Include at least one current sports headline when a sports or Detroit sports headline is available
-- Mention the day's tasks and perhaps offer a gentle perspective or encouragement
-${runNote ? "- Briefly acknowledge today's run plan with an encouraging word\n" : ""}- End with a brief, thoughtful closing thought or intention for the day
+- Do not include tasks, calendar events, a "Your day" section, or an intention section
+${runNote ? "- Briefly acknowledge today's run plan with an encouraging word\n" : ""}- End with one short closing sentence, not a separate section
 - Be conversational, warm, and personal — like a note from a knowledgeable friend
-- Be approximately 250-350 words
+- Be approximately 180-260 words
 - Use markdown headings and formatting tastefully
 - Do not mention weather — it is shown separately in the app header
 - Do not use bullet point lists excessively — prefer flowing prose`;
